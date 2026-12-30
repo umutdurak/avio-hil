@@ -9,6 +9,7 @@
 type = "Fmu"
 name = "Plant"
 # A dynamic library that carries the short-period model, built by `cargo build -p plant`.
+# The suffix follows the platform: `.dylib` on macOS, `.so` on Linux.
 path = "target/debug/libplant.dylib"
 
 [[tasks]]
