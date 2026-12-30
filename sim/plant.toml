@@ -22,6 +22,11 @@ baud_rate = 115200
 signals = ["altitude_ft", "vs_fpm", "pitch_deg", "ias_kt"]
 # What the target sends back. The two lists differ, because the two ends are not the same machine.
 read_signals = ["elevator_deg", "throttle", "mode"]
+# The link is a request and an answer, not a broadcast: the board has one byte of receive buffer, so
+# it cannot leave the line alone and collect the bytes later, and it polls the line around its own
+# request (REQ-HIL-SOLICITED). A step of a solicited link waits for no byte at all.
+solicited = true
+read_timeout_ms = 0
 
 [[dependencies]]
 from = "Plant"

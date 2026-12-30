@@ -51,6 +51,47 @@ The order is part of the configuration of each end, not of the frame. The demons
 hearing the plant and has returned the elevator to neutral. A target that cannot say that it is
 stale is a target that a student cannot tell from a healthy one.
 
+## The solicited link
+
+A broadcast link writes a frame in every step, and a receiver reads whichever frames the line
+delivers. That works when the receiver can leave the line alone and collect the bytes later, which
+needs a buffer of at least one frame and, in practice, an interrupt or a DMA stream behind it.
+
+The target of the demonstration has neither: the USART of the STM32F4 has a receive register of one
+byte and no FIFO, and the board of the demonstration gives the link task no interrupt line, so a byte
+that arrives while the task is elsewhere is a byte that is gone. The link is therefore a request and
+an answer:
+
+- the target writes a frame, then polls the line for the answer, and stops polling at the end of its
+  window;
+- the plant reads in every step but writes only in the step that heard the target, and that step
+  answers at once.
+
+The flag of the configuration is `solicited = true`. It changes nothing in the frame, and a
+broadcast target still works against a solicited plant: the plant answers each frame that it hears,
+one answer for one request.
+
+## The geometry of the loop
+
+The two ends are asynchronous, and the period of the loop is the time that the exchange needs, not a
+number that sounds fast:
+
+| Part | Time at 115 200 baud |
+|---|---|
+| command frame, target → plant (3 signals, 30 B) | 2.6 ms |
+| wait for the plant to see it (one step of the plant, 200 Hz) | up to 5 ms |
+| state frame, plant → target (4 signals, 34 B) | 3.0 ms |
+| **one exchange** | **about 11 ms** |
+
+The board runs the exchange in a period of 20 ms and polls for the first 15 ms of it, so a period
+carries one exchange and leaves the line and the processor alone for the rest. The plant runs at
+200 Hz, five times the rate of the loop, so that its answer is never more than one of its own steps
+away.
+
+A loop that expects a frame in a shorter period is a loop that loses the tail of the answer. That is
+not a guess: the first build of the board ran at 100 Hz and lost frames, and the counters below say
+so.
+
 ## Freshness
 
 The plant ages the last frame that it received and publishes the age as part of the link. The target
@@ -63,3 +104,8 @@ Without a board the bench closes the loop over a pseudo-terminal. The bytes are 
 line: the same codec, the same resynchronisation, the same counters. What the bench does not model
 is the physical layer — a broken cable, a baud mismatch or a ground loop. Those are the faults that
 the board run adds.
+
+The stand-in for the target is a solicited target too: it asks, and it waits for the answer. So the
+bench keeps the plant broadcasting and lets the stand-in hear it, while a board run makes the plant
+solicited. Both ends of the bench are processes with a buffer that does not overflow in one step,
+so the broadcast costs nothing there; the board has one byte, so it cannot do without the request.

@@ -10,6 +10,10 @@ bench-keep seconds="30":
     cargo build -q -p plant -p target-stub
     python3 bench/loopback.py --seconds {{seconds}} --keep
 
+# Run the loop against a board, over the port that the board gives (REQ-HIL-BOARD).
+bench-board port: (build)
+    python3 bench/loopback.py --port {{port}} --rate 200 --seconds 60 --rt
+
 # Build everything.
 build:
     cargo build

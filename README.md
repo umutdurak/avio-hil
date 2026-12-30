@@ -50,6 +50,28 @@ The aircraft starts at 1 000 ft, the target is given 1 050 ft, and the loop clos
 commands a climb, the plant follows, and the error goes to a couple of feet. The elevator saturates
 at ten degrees for the first seconds — which is worth a lesson in itself.
 
+## Run it against the board
+
+The same loop runs with a real flight control computer: the NUCLEO-144 F429ZI with Sophron, where
+the law lives in a task with a budget and a period, and the supervisor restarts the task that
+faults. Flash the board from the `sophron-rtos` workspace (the demo is `demos/nucleo-f429zi-hil`),
+then give the plant the port of the board:
+
+```bash
+just bench-board /dev/tty.usbmodem201303
+```
+
+```text
+simulation loop: 12000 cycles of 5000 µs, 5 missed; lateness mean 2018 µs, worst 8863 µs; ...
+altitude: 1000 ft -> 1050 ft (target 1050), band 1000..1050 ft over 24000 steps
+link: mode 0 at 80 % of the run (0 holds, 1 is stale), age 14.6 ms, 2448 frames by then, 0 faults
+bench PASS
+```
+
+The board is the one that asks: it writes the command, then polls for the state, because its USART
+holds one byte and the kernel gives the link task no interrupt line (see `docs/link.md`). The plant
+answers the request and keeps quiet otherwise.
+
 ## The pieces
 
 | Path | What it is |
