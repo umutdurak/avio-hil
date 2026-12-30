@@ -221,7 +221,7 @@ def main() -> int:
             modes[row["Link.mode"]] = modes.get(row["Link.mode"], 0) + 1
     mode = max(modes, key=modes.get) if modes else "?"
     print(
-        f"link: mode {mode} at 80 % of the run (0 holds, 1 is stale), age {age:.1f} ms, "
+        f"link: mode {mode} at 80 % of the run (0 holds, 1 is stale), line age {age:.1f} ms, "
         f"{middle.get('Link.rx_frames', '?')} frames by then, {middle.get('Link.rx_errors', '?')} faults"
     )
 

@@ -92,6 +92,22 @@ A loop that expects a frame in a shorter period is a loop that loses the tail of
 not a guess: the first build of the board ran at 100 Hz and lost frames, and the counters below say
 so.
 
+## What the counters say
+
+The plant writes the health of the line into its own signals, and the log of a run carries them:
+
+| Signal | What it is |
+|---|---|
+| `rx_frames` | the frames that arrived from the target and passed their CRC |
+| `rx_errors` | the bytes and frames that the decoder refused, plus the resynchronisations |
+| `age_ms` | the time on the clock of the plant since the last whole frame from the target |
+| `mode` | the mode signal of the last command: 0 when the target flies by a fresh state, 1 when it does not |
+
+`age_ms` is the age of the line at the plant, not the age of the state at the target: the target
+ages its own state against its own clock, and it says so through `mode`. A run that shows `mode 0`
+and an `age_ms` near the period of the loop is a run in which both ends heard each other in every
+period, which is what the loop needs.
+
 ## Freshness
 
 The plant ages the last frame that it received and publishes the age as part of the link. The target

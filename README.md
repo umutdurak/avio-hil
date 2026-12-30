@@ -62,9 +62,9 @@ just bench-board /dev/tty.usbmodem201303
 ```
 
 ```text
-simulation loop: 12000 cycles of 5000 µs, 5 missed; lateness mean 2018 µs, worst 8863 µs; ...
+simulation loop: 12000 cycles of 5000 µs, 3 missed; lateness mean 2175 µs, worst 10313 µs; ...
 altitude: 1000 ft -> 1050 ft (target 1050), band 1000..1050 ft over 24000 steps
-link: mode 0 at 80 % of the run (0 holds, 1 is stale), age 14.6 ms, 2448 frames by then, 0 faults
+link: mode 0 at 80 % of the run (0 holds, 1 is stale), line age 0.0 ms, 2450 frames by then, 0 faults
 bench PASS
 ```
 
