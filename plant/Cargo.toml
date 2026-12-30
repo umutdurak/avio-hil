@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Umut Durak
+# SPDX-License-Identifier: MIT
+[package]
+name = "plant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "The longitudinal plant of the altitude-hold demonstration"
+
+[lib]
+# The simulation framework loads the model as a dynamic library, and the tests of the model link it
+# as an ordinary Rust library.
+crate-type = ["cdylib", "rlib"]

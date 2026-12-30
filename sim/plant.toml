@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Umut Durak
+# SPDX-License-Identifier: MIT
+#
+# The plant of the altitude-hold demonstration (REQ-HIL-PLANT).
+#
+# The bench writes its own copy of this file with the paths and the terminal of the run, so this one
+# is the reference that a student reads: it is what the loop is, without the bookkeeping.
+[[tasks]]
+type = "Fmu"
+name = "Plant"
+# A dynamic library that carries the short-period model, built by `cargo build -p plant`.
+path = "target/debug/libplant.dylib"
+
+[[tasks]]
+type = "Serial"
+name = "Link"
+# The wire: a real serial port on a board run, a pseudo-terminal on a bench without hardware.
+port = "/dev/ttyUSB0"
+baud_rate = 115200
+# What the plant sends, in the order of the frame.
+signals = ["altitude_ft", "vs_fpm", "pitch_deg", "ias_kt"]
+# What the target sends back. The two lists differ, because the two ends are not the same machine.
+read_signals = ["elevator_deg", "throttle", "mode"]
+
+[[dependencies]]
+from = "Plant"
+to = "Link"
+type = "direct"
+data_flow = "output_to_input"
+
+# The target commands the plant one cycle later: that is what a link does, and the dependency says
+# so instead of hiding it.
+[[dependencies]]
+from = "Link"
+to = "Plant"
+type = "memory_block"
+data_flow = "output_to_input"
+
+[logging]
+log_file = "sim/out/telemetry.csv"
+log_interval_millis = 10
+logged_outputs = { Plant = ["altitude_ft", "vs_fpm", "pitch_deg", "ias_kt"], Link = ["elevator_deg", "mode", "age_ms", "rx_frames", "rx_errors"] }

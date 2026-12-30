@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Umut Durak
+# SPDX-License-Identifier: MIT
+[package]
+name = "target-stub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "A stand-in for the flight control computer, for a bench without hardware"
+
+[dependencies]
+proto = { path = "../proto" }
+serialport = { version = "4", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

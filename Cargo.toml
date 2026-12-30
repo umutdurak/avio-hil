@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Umut Durak
+# SPDX-License-Identifier: MIT
+[workspace]
+members = ["proto", "plant", "target-stub"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Umut Durak"]
