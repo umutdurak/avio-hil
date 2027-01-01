@@ -72,6 +72,23 @@ The board is the one that asks: it writes the command, then polls for the state,
 holds one byte and the kernel gives the link task no interrupt line (see `docs/link.md`). The plant
 answers the request and keeps quiet otherwise.
 
+## Run it inside an ARINC 653 module
+
+The same plant, the same frame and the same law also fly against
+[`osavi`](https://github.com/umutdurak/osavi), a bare-metal ARINC 653 kernel for the Cortex-A53,
+under QEMU. There the flight control computer is a set of partitions with windows in a 20 ms major
+frame, and the link is a kernel service rather than a peripheral:
+
+```bash
+git clone https://github.com/umutdurak/osavi
+cd osavi
+make hil
+```
+
+`make hil` builds the kernel, clones this repository and `r-sim` next to it when they are missing
+(`tools/bootstrap.py`, which is also `make deps`), and closes the loop for sixty seconds. The
+altitude-hold law of the board appears there again, in floating point, as `src/hil/law.rs`.
+
 ## The pieces
 
 | Path | What it is |
