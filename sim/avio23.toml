@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Umut Durak
+# SPDX-License-Identifier: MIT
+#
+# The plant of the altitude-hold demonstration against an ARINC 653 module (Avio23).
+#
+# The same tasks and the same frame as `plant.toml`, over a socket instead of a serial line, because
+# the target here is a container on the same workstation: the module publishes the frame port to the
+# host, and this side of the link sends to it and listens for the answers.
+#
+# The repository writes its own copy of this file with the paths and the log of the run
+# (`tools/hil.sh`); this one is the reference that a student reads.
+[[tasks]]
+type = "Fmu"
+name = "Plant"
+# A dynamic library that carries the short-period model, built by `cargo build -p plant`.
+# The suffix follows the platform: `.dylib` on macOS, `.so` on Linux.
+path = "target/debug/libplant.dylib"
+
+[[tasks]]
+type = "Udp"
+name = "Link"
+# The workstation side of the frame. The module publishes 49010 to this host, so the plant sends to
+# the loopback address of the published port; the module answers wherever the request came from.
+local_addr = "0.0.0.0:49011"
+remote_addr = "127.0.0.1:49010"
+# What the plant sends, in the order of the frame.
+signals = ["altitude_ft", "vs_fpm", "pitch_deg", "ias_kt"]
+# What the target sends back. The two lists differ, because the two ends are not the same machine.
+read_signals = ["elevator_deg", "throttle", "mode"]
+# A datagram is whole or it is not a frame, so nothing is held over between steps: the link neither
+# asks first nor waits for an answer it can miss. The flight control computer answers every datagram
+# it hears, and the law inside it holds the last state that it was given.
+solicited = false
+
+[[dependencies]]
+from = "Plant"
+to = "Link"
+type = "direct"
+data_flow = "output_to_input"
+
+# The target commands the plant one cycle later: that is what a link does, and the dependency says
+# so instead of hiding it.
+[[dependencies]]
+from = "Link"
+to = "Plant"
+type = "memory_block"
+data_flow = "output_to_input"
+
+[logging]
+log_file = "telemetry.csv"
+log_interval_millis = 40
+logged_outputs = { Plant = ["altitude_ft", "vs_fpm", "pitch_deg", "ias_kt"], Link = ["elevator_deg", "mode", "age_ms", "rx_frames", "rx_errors"] }
